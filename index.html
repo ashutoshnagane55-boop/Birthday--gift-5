@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Happy Birthday My Love 💗</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(
+                135deg, #ffe0eb, #fff5f7
+            );
+            text-align: center;
+            color: #a83262;
+        }
+
+        .page {
+            display: none;
+            padding: 25px;
+            min-height: 80vh;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        button {
+            background: #ff6f91;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 8px;
+        }
+
+        input, textarea {
+            padding: 12px;
+            border: 1px solid pink;
+            border-radius: 10px;
+            width: 85%;
+            max-width: 400px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- PAGE 1: PASSWORD -->
+    <section class="page active" id="page1">
+        <h1>🔐 A Secret Surprise</h1>
+        <p>Enter your 4-digit password</p>
+
+        <input id="password" maxlength="4"
+               type="password" placeholder="****">
+
+        <button onclick="unlock()">Unlock 💗</button>
+        <p id="error"></p>
+    </section>
+
+    <!-- PAGE 2: HER NAME -->
+    <section class="page" id="page2">
+        <h1>Who is my birthday princess? 💕</h1>
+        <input id="girlName" placeholder="Enter your name">
+
+        <button onclick="nextPage(3)">Continue</button>
+    </section>
+
+    <!-- PAGE 3: FOUR BALLOONS -->
+    <section class="page" id="page3">
+        <h1>Pop Your Love Balloons 🎈</h1>
+
+        <button onclick="popBalloon(1)">🎈 Balloon 1</button>
+        <button onclick="popBalloon(2)">🎈 Balloon 2</button>
+        <button onclick="popBalloon(3)">🎈 Balloon 3</button>
+        <button onclick="popBalloon(4)">🎈 Balloon 4</button>
+
+        <div id="balloonMessage"></div>
+
+        <button onclick="nextPage(4)">Next</button>
+    </section>
+
+    <!-- PAGE 4: FIVE PHOTOS -->
+    <section class="page" id="page4">
+        <h1>Our Beautiful Memories 📸</h1>
+
+        <div id="photos">
+            <input type="file" accept="image/*">
+            <input type="file" accept="image/*">
+            <input type="file" accept="image/*">
+            <input type="file" accept="image/*">
+            <input type="file" accept="image/*">
+        </div>
+
+        <button onclick="nextPage(5)">Next</button>
+    </section>
+
+    <!-- PAGE 5: VOICE -->
+    <section class="page" id="page5">
+        <h1>My Voice For You 🎙️</h1>
+
+        <button onclick="startRecording()">Start Recording</button>
+        <button onclick="stopRecording()">Stop Recording</button>
+
+        <audio id="audio" controls></audio>
+
+        <button onclick="nextPage(6)">Next</button>
+    </section>
+
+    <!-- PAGE 6: LETTER -->
+    <section class="page" id="page6">
+        <h1>A Letter From My Heart 💌</h1>
+
+        <textarea id="letter"
+                  rows="12"
+                  placeholder="Write your love letter..."></textarea>
+
+        <p id="count">0 / 800 characters</p>
+
+        <button onclick="showBirthday()">Open Final Surprise 🎂</button>
+
+        <h1 id="final"></h1>
+    </section>
+
+    <script>
+        const SECRET = "1234";
+
+        const messages = [
+            "You are my favourite person 💗",
+            "Your smile makes my day 😊",
+            "I wish you endless happiness ✨",
+            "I love making memories with you 💕"
+        ];
+
+        function nextPage(n) {
+            document.querySelectorAll(".page")
+                .forEach(p => p.classList.remove("active"));
+
+            document.getElementById("page" + n)
+                .classList.add("active");
+        }
+
+        function unlock() {
+            if (document.getElementById("password").value === SECRET) {
+                nextPage(2);
+            } else {
+                document.getElementById("error").innerText =
+                    "Wrong password! Try again ❤️";
+            }
+        }
+
+        function popBalloon(n) {
+            document.getElementById("balloonMessage").innerText =
+                messages[n - 1];
+        }
+
+        let recorder, audioChunks = [];
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: true
+                });
+
+                audioChunks = [];
+                recorder = new MediaRecorder(stream);
+
+                recorder.ondataavailable = e => audioChunks.push(e.data);
+
+                recorder.onstop = () => {
+                    const blob = new Blob(audioChunks);
+                    document.getElementById("audio").src =
+                        URL.createObjectURL(blob);
+
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                recorder.start();
+            } catch (error) {
+                alert("Please allow microphone access.");
+            }
+        }
+
+        function stopRecording() {
+            if (recorder && recorder.state === "recording") {
+                recorder.stop();
+            }
+        }
+
+        document.getElementById("letter").addEventListener("input", function() {
+            document.getElementById("count").innerText =
+                this.value.length + " / 800 characters";
+        });
+
+        function showBirthday() {
+            const letter = document.getElementById("letter").value;
+
+            if (letter.length < 800) {
+                alert("Please write at least 800 characters!");
+                return;
+            }
+
+            document.getElementById("final").innerText =
+                "HAPPY BIRTHDAY MY LOVE! 🎂💗";
+        }
+    </script>
+
+</body>
+</html>
